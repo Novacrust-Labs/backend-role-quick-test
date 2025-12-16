@@ -50,7 +50,8 @@ export class WalletsService {
 
     await this.lock.acquire([id]);
     try {
-      const w = this.store.get(id);
+      // Check wallet existence
+      const w = this.store.get(id); 
       if (!w) throw new NotFoundException(`wallet ${id} not found`);
       w.balance = w.balance + amount;
       const tx: Transaction = { id: uuidv4(), type: 'fund', amount, timestamp: new Date().toISOString(), meta: {} };
@@ -81,7 +82,8 @@ export class WalletsService {
 
       from.balance = from.balance - amount;
       to.balance = to.balance + amount;
-
+      
+      // Create a transaction record for both wallets
       const tx: Transaction = {
         id: uuidv4(),
         type: 'transfer',

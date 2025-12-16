@@ -85,3 +85,87 @@ Please submit:
 - Focus on clean structure and readability
 - Do not overengineer
 - In-memory storage is perfectly acceptable
+
+---
+
+## ✅ Setup & Run
+
+**Requirements**
+
+- Node 18+ and npm (or a compatible Node.js runtime)
+
+**Install dependencies**
+
+```bash
+npm install
+```
+
+**Run (development)**
+
+```bash
+npm run start:dev
+# app runs on http://localhost:3000 by default (or $PORT)
+```
+
+**Build / Production**
+
+```bash
+npm run build
+npm run start:prod
+```
+
+**Tests**
+
+- Unit tests (located under `src/**/*.spec.ts`):
+
+```bash
+npm test
+```
+
+- E2E tests (located under `test/*.e2e-spec.ts`):
+
+```bash
+npm run test:e2e
+```
+
+**Useful scripts**
+
+- `npm run lint` — run eslint and auto-fix
+- `npm run format` — format code with Prettier
+
+## 🔎 API Quick Examples
+
+The full Postman collection is available at `postman/WalletService.postman_collection.json`.
+
+Create a wallet:
+
+```bash
+curl -s -X POST http://localhost:3000/wallets -H 'Content-Type: application/json' -d '{}'
+```
+
+Fund a wallet (USD decimal):
+
+```bash
+curl -s -X POST http://localhost:3000/wallets/<id>/fund -H 'Content-Type: application/json' -d '{"amount":5.25}'
+```
+
+Transfer between wallets:
+
+```bash
+curl -s -X POST http://localhost:3000/wallets/transfer -H 'Content-Type: application/json' -d '{"fromId":"<id>","toId":"<id2>","amount":1.50}'
+```
+
+Get wallet details:
+
+```bash
+curl -s http://localhost:3000/wallets/<id>
+```
+
+## 📝 Assumptions & Implementation Notes
+
+- **Currency**: only `USD` is supported for this exercise.
+- **Money handling**: amounts are accepted as USD decimals in API requests, but all internal arithmetic uses integer **cents** to avoid floating-point rounding issues.
+- **Validation**: DTOs validate that amounts are positive and have at most two decimal places. Additional validation is implemented via a custom `MaxTwoDecimalPlaces` validator.
+- **Concurrency**: the in-memory `Map` store uses a simple `SimpleLock` spin-lock to avoid concurrent writes — this is sufficient for the test but not production-grade.
+- **Persistence**: data is stored in-memory (ephemeral). For production you would replace the in-memory `Map` with a database (Postgres/SQLite) and use transactions/row-level locks or optimistic concurrency.
+- **Idempotency**: idempotency for `fund`/`transfer` operations is not implemented
